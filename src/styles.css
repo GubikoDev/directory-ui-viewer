@@ -370,6 +370,14 @@ button:focus-visible {
   padding: 16px;
   color: var(--fg3);
 }
+.panel-notice {
+  margin: 0;
+  padding: 10px 13px;
+  border-top: 1px solid var(--line);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .detail-panel {
   width: 348px;
   flex-shrink: 0;

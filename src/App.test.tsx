@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -112,10 +113,41 @@ describe('App', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'root 파일 목록' }));
     expect(await screen.findByRole('cell', { name: 'leaf.txt' })).toBeVisible();
+    const panel = screen.getByRole('region', { name: 'root 파일 목록' });
+    expect(panel).toHaveTextContent('직계 파일 1');
+    expect(within(panel).queryByRole('status')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '파일 목록 닫기' }));
     await waitFor(() =>
       expect(screen.queryByRole('cell', { name: 'leaf.txt' })).toBeNull(),
     );
+  });
+  it('keeps readable rows and marks a partially read file list as incomplete', async () => {
+    const client = new SessionClient(
+      new FixtureAdapter({
+        entries: [
+          fixtureEntry('root', null),
+          fixtureEntry('readable.txt', 'root', 'regularFile'),
+        ],
+        partialFileIds: ['root'],
+      }),
+    );
+    const view = render(<App client={client} />);
+    try {
+      fireEvent.click(screen.getByRole('button', { name: '폴더 열기' }));
+      await screen.findByRole('button', { name: 'root' });
+      fireEvent.click(screen.getByRole('button', { name: 'root 파일 목록' }));
+      expect(
+        await screen.findByRole('cell', { name: 'readable.txt' }),
+      ).toBeVisible();
+      const panel = screen.getByRole('region', { name: 'root 파일 목록' });
+      await waitFor(() => expect(panel).toHaveTextContent('확인한 파일 1'));
+      expect(within(panel).getByRole('status')).toHaveTextContent(
+        '일부 파일을 읽지 못해 목록이 완전하지 않습니다 (읽지 못한 항목 2개)',
+      );
+      expect(panel).not.toHaveTextContent('표시할 파일이 없습니다');
+    } finally {
+      view.unmount();
+    }
   });
   it('opens the clicked panel while directory discovery and the size scan are pending, then gives the file read priority', async () => {
     const adapter = new FixtureAdapter({

@@ -16,6 +16,7 @@ import {
   type RootSession,
 } from './features/explorer/model/types';
 import {
+  fileListNotice,
   formatBytes,
   formatMeasure,
   layoutGraph,
@@ -552,6 +553,7 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
                   const h = state.entries.get(fid)?.hidden;
                   return showHidden || h?.state !== 'known' || !h.value;
                 });
+                const notice = fileListNotice(listing);
                 const right = n.x + n.width + 12;
                 const left =
                   bounds.width && right + 316 > bounds.left + bounds.width
@@ -573,7 +575,7 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
                     <header>
                       <strong>{state.entries.get(id)?.displayName}</strong>
                       <span className="tag">
-                        직계 파일{' '}
+                        {notice ? '확인한 파일' : '직계 파일'}{' '}
                         {listing.loadState === 'notRequested' ||
                         (listing.loadState === 'loading' && !ids.length)
                           ? '—'
@@ -628,16 +630,19 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
                         })}
                       </tbody>
                     </table>
-                    {!shown.length && (
-                      <p className="panel-empty">
-                        {listing.loadState === 'loading' ||
-                        listing.loadState === 'notRequested'
-                          ? '읽는 중…'
-                          : listing.loadState === 'failed' ||
-                              listing.snapshot?.coverage === 'partial'
-                            ? '파일 목록을 모두 읽지 못했습니다.'
-                            : '표시할 파일이 없습니다.'}
+                    {notice ? (
+                      <p className="panel-notice" role="status">
+                        {notice}
                       </p>
+                    ) : (
+                      !shown.length && (
+                        <p className="panel-empty">
+                          {listing.loadState === 'loading' ||
+                          listing.loadState === 'notRequested'
+                            ? '읽는 중…'
+                            : '표시할 파일이 없습니다.'}
+                        </p>
+                      )
                     )}
                     {listing.snapshot?.nextCursor && listing.taskId && (
                       <button
