@@ -1,6 +1,6 @@
 //! Path validity, native approval and walkdir tests using only owned fixtures.
 #![cfg(target_os = "macos")]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     platform::macos::{ApprovedRoot, BoundaryError, Directory},
     runtime::memory::ByteBudget,
     scheduler::HandleBudget,
@@ -317,7 +317,7 @@ fn s03_actual_disk_image_mount_is_not_traversed_without_separate_approval() {
     assert!(names(separate.directory()).contains(&b"inside-mount".to_vec()));
     // The actual production scan source must propagate the same mount boundary
     // into partial aggregates, without traversing the mounted contents.
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::{
             controller::Cancellation,
             index::DirectoryIndex,
@@ -343,7 +343,7 @@ fn s03_actual_disk_image_mount_is_not_traversed_without_separate_approval() {
     assert_eq!(scan.stats.processed_directories, 2);
     assert_eq!(scan.issues.samples[0].code, "OUTSIDE_ROOT");
     // A directory ID discovered by scan also cannot be expanded through listing.
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::index::{DirectoryKey, Origin},
         listing::service::ListingSource,
         platform::macos_listing::NativeListingSource,
@@ -435,7 +435,7 @@ fn concurrent_symlink_swap_keeps_every_successful_handle_on_original_object() {
 
 #[test]
 fn legal_apfs_multibyte_component_longer_than_255_bytes_is_not_rejected() {
-    use directory_ui_viewer_lib::domain::index::{DirectoryIndex, DirectoryKey, Origin};
+    use foldscape_lib::domain::index::{DirectoryIndex, DirectoryKey, Origin};
     let f = Fixture::new();
     let name = "한".repeat(255);
     assert_eq!(name.len(), 765);

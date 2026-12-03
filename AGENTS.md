@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-Directory UI Viewer is a local-first desktop application with a web UI. Keep React and TypeScript code in `src/`, static files in `public/`, end-to-end tests in `e2e/`, and the Tauri/Rust shell in `src-tauri/`. Unit tests should sit beside the module they cover as `*.test.ts` or `*.test.tsx`. Personal project notes live in the `project-notes/` Obsidian Vault, which has its own local Git repository and is ignored by the application repository.
+Foldscape (repository: directory-ui-viewer) is a local-first desktop application with a web UI. Keep React and TypeScript code in `src/`, static files in `public/`, end-to-end tests in `e2e/`, and the Tauri/Rust shell in `src-tauri/`. Unit tests should sit beside the module they cover as `*.test.ts` or `*.test.tsx`. Personal project notes live in the `project-notes/` Obsidian Vault, which has its own local Git repository and is ignored by the application repository.
 
 ## Build, Test, and Development Commands
 

@@ -3,9 +3,7 @@ import { expect, test } from '@playwright/test';
 test('shows the application shell', async ({ page }) => {
   await page.goto('/');
 
-  await expect(
-    page.getByRole('heading', { name: 'Directory UI Viewer' }),
-  ).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'Foldscape' })).toBeAttached();
 });
 
 test('ships the walkdir and same-file copyright and permission notices', async ({

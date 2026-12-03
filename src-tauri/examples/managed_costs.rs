@@ -4,7 +4,7 @@
 
 #[cfg(target_os = "macos")]
 mod mac {
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::{
             controller::Cancellation,
             index::{DirectoryIndex, DirectoryKey, IndexError, Origin},

@@ -12,7 +12,7 @@ fn main() {
 }
 #[cfg(target_os = "macos")]
 mod macos {
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::{
             controller::{NativeContext, Scope},
             model::{Category, Measure, Phase, Reason, RootData},

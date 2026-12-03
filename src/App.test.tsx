@@ -236,7 +236,7 @@ describe('App', () => {
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: 'Directory UI Viewer' }),
+      screen.getByRole('heading', { name: 'Foldscape' }),
     ).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 //! Real macOS metadata validation in exclusively owned temporary trees.
 //! This path-based source is a test fixture, NEVER a production security adapter.
 #![cfg(unix)]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     domain::{
         controller::Cancellation,
         index::{DirectoryIndex, DirectoryKey, Origin},

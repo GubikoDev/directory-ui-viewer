@@ -24,9 +24,9 @@ CI=true APPLE_SIGNING_IDENTITY=- npm run bundle:mac
 3. 아래 명령으로 최종 DMG를 서명하고 공증한다. `NOTARY_PROFILE`에는 이 Mac에 준비한 notarytool 키체인 프로필 이름을 지정한다. 제출 결과가 `Accepted`일 때 티켓을 첨부한다.
 
 ```bash
-APP="src-tauri/target/release/bundle/macos/Directory UI Viewer.app"
+APP="src-tauri/target/release/bundle/macos/Foldscape.app"
 VERSION=$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")
-DMG="src-tauri/target/release/bundle/dmg/Directory UI Viewer_${VERSION}_aarch64.dmg"
+DMG="src-tauri/target/release/bundle/dmg/Foldscape_${VERSION}_aarch64.dmg"
 
 codesign --verify --deep --strict --verbose=2 "$APP"
 spctl --assess --type execute --verbose=2 "$APP"

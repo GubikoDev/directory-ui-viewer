@@ -1,4 +1,4 @@
-Directory UI Viewer — walkdir engine third-party notices
+Foldscape — walkdir engine third-party notices
 
 The following unmodified crates are used under the MIT option of their
 MIT OR Unlicense terms. Original notices and permission text follow.

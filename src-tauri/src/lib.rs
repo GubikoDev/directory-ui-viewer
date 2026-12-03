@@ -19,5 +19,5 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .run(tauri::generate_context!())
-        .expect("error while running Directory UI Viewer");
+        .expect("error while running Foldscape");
 }

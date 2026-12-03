@@ -238,7 +238,7 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
   );
   return (
     <main className={light ? 'explorer light' : 'explorer'}>
-      <h1 className="sr-only">Directory UI Viewer</h1>
+      <h1 className="sr-only">Foldscape</h1>
       <header className="topbar">
         <div className="root-name">
           {root && (

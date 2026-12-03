@@ -1,4 +1,4 @@
-Directory UI Viewer — third-party notices for the Apple Silicon build
+Foldscape — third-party notices for the Apple Silicon build
 
 Includes the declared frontend runtime dependencies, Tailwind CSS and the normal Rust dependency tree for aarch64-apple-darwin. Package links provide corresponding upstream source. License expressions are as declared by the packages.
 

@@ -1,7 +1,7 @@
 [package]
-name = "directory-ui-viewer"
+name = "foldscape"
 version = "0.1.0"
-description = "A visual, local-first directory explorer"
+description = "A read-only macOS folder explorer with org chart and mind map views"
 authors = ["bigwin22"]
 edition = "2024"
 license = "MIT"
@@ -10,7 +10,7 @@ license = "MIT"
 internal-metrics = []
 
 [lib]
-name = "directory_ui_viewer_lib"
+name = "foldscape_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

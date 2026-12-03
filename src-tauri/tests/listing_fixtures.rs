@@ -1,7 +1,7 @@
 //! Actual directory enumeration of exclusively owned, temporary test fixtures.
 //! This path-based source is NOT a production adapter or an S01 security claim.
 #![cfg(unix)]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     domain::{
         controller::Scope,
         index::{DirectoryIndex, DirectoryKey, Origin},
@@ -68,8 +68,8 @@ impl ListingSource for Source {
     fn open(
         &mut self,
         directory_id: &str,
-        _: &directory_ui_viewer_lib::domain::index::SharedDirectoryIndex,
-        _: &directory_ui_viewer_lib::domain::controller::Cancellation,
+        _: &foldscape_lib::domain::index::SharedDirectoryIndex,
+        _: &foldscape_lib::domain::controller::Cancellation,
     ) -> Result<fs::ReadDir, FsIssue> {
         assert_eq!(directory_id, self.expected_root);
         fs::read_dir(&self.path).map_err(|e| io_issue(e, IssueScope::Subtree))

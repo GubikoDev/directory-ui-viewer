@@ -1,4 +1,4 @@
-# Directory UI Viewer
+# Foldscape
 
 Mac에서 폴더 구조를 **조직도와 마인드맵**으로 펼쳐 보는 읽기 전용 앱입니다. 처음 받은 프로젝트에서 어떤 자료가 어디에 있고 어느 폴더가 공간을 많이 쓰는지 한 화면에서 살펴볼 수 있습니다.
 
@@ -13,7 +13,7 @@ Mac에서 폴더 구조를 **조직도와 마인드맵**으로 펼쳐 보는 읽
 
 ## 사용해 보기
 
-첫 배포 대상은 **Apple Silicon Mac**입니다. 공개 설치판을 준비하고 있어 지금은 아래 명령으로 소스에서 실행할 수 있습니다. 설치판이 공개되면 [GitHub Releases](https://github.com/GubikoDev/directory-ui-viewer/releases)에서 받을 수 있습니다.
+첫 배포 대상은 **Apple Silicon Mac**입니다. 베타 설치판은 [Foldscape Releases](https://github.com/GubikoDev/foldscape/releases)에서 받을 수 있고, 아래 명령으로 소스에서 실행할 수도 있습니다.
 
 1. **폴더 열기**로 살펴볼 폴더를 선택하세요. 폴더가 펼쳐지는 동안에도 다른 가지를 탐색할 수 있습니다.
 2. **폴더 이름**을 누르면 가지가 접히거나 펼쳐집니다. **파일 보기**를 누르면 그 폴더 바로 아래의 파일과 크기, 수정일이 표시됩니다.
@@ -39,4 +39,4 @@ npm run tauri dev
 
 탐색이 멈추거나 파일이 예상과 다르게 표시되면 앱 버전, macOS 버전, 재현 순서를 알려주세요. 실제 경로와 개인 파일명은 예시 이름으로 바꿔 주세요. [문제 제보](https://github.com/GubikoDev/directory-ui-viewer/issues/new?template=bug_report.yml)
 
-Directory UI Viewer는 **MIT License**로 배포합니다. 포함된 오픈소스 패키지에는 각 패키지의 라이선스가 적용됩니다. [프로젝트 라이선스](LICENSE) · [macOS 의존성 및 원문 고지](licenses/MACOS-NOTICES.txt)
+Foldscape는 **MIT License**로 배포합니다. 포함된 오픈소스 패키지에는 각 패키지의 라이선스가 적용됩니다. [프로젝트 라이선스](LICENSE) · [macOS 의존성 및 원문 고지](licenses/MACOS-NOTICES.txt)

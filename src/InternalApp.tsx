@@ -79,7 +79,7 @@ export function InternalApp({ client: provided }: { client?: SessionClient }) {
   };
   return (
     <main className="min-h-screen bg-slate-950 p-6 text-slate-100">
-      <h1 className="text-2xl font-semibold">Directory UI Viewer</h1>
+      <h1 className="text-2xl font-semibold">Foldscape</h1>
       <p className="my-3 text-slate-400">
         내부 기능 검증 화면 ·{' '}
         {state.session?.platform === 'macos'
