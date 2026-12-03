@@ -24,19 +24,19 @@ Mac에서 폴더 구조를 **조직도와 마인드맵**으로 펼쳐 보는 읽
 
 ## 소스에서 실행
 
-Apple Silicon Mac에서 Node.js 24.21.0, npm 11.19.0, Rust와 [Tauri의 macOS 개발 도구](https://v2.tauri.app/start/prerequisites/)를 준비하세요. 현재 앱 구현은 [codex/internal-core](https://github.com/GubikoDev/directory-ui-viewer/tree/codex/internal-core)에 있습니다.
+Apple Silicon Mac에서 Node.js 24.21.0, npm 11.19.0, Rust와 [Tauri의 macOS 개발 도구](https://v2.tauri.app/start/prerequisites/)를 준비하세요.
 
 ```bash
-git clone --branch codex/internal-core https://github.com/GubikoDev/directory-ui-viewer.git
+git clone https://github.com/GubikoDev/directory-ui-viewer.git
 cd directory-ui-viewer
 npm ci
 npm run tauri dev
 ```
 
-브라우저에서 예제 데이터로 화면만 살펴보려면 `npm run dev`를 실행하세요. 배포용 빌드와 검증 방법은 [macOS 배포 문서](https://github.com/GubikoDev/directory-ui-viewer/blob/codex/internal-core/docs/macos-release.md)에 있습니다.
+브라우저에서 예제 데이터로 화면만 살펴보려면 `npm run dev`를 실행하세요. 배포용 빌드와 검증 방법은 [macOS 배포 문서](docs/macos-release.md)에 있습니다.
 
 ## 피드백과 라이선스
 
 탐색이 멈추거나 파일이 예상과 다르게 표시되면 앱 버전, macOS 버전, 재현 순서를 알려주세요. 실제 경로와 개인 파일명은 예시 이름으로 바꿔 주세요. [문제 제보](https://github.com/GubikoDev/directory-ui-viewer/issues/new?template=bug_report.yml)
 
-Directory UI Viewer는 **MIT License**로 배포합니다. 포함된 오픈소스 패키지에는 각 패키지의 라이선스가 적용됩니다. [프로젝트 라이선스](LICENSE) · [macOS 의존성 및 원문 고지](https://github.com/GubikoDev/directory-ui-viewer/blob/codex/internal-core/licenses/MACOS-NOTICES.txt)
+Directory UI Viewer는 **MIT License**로 배포합니다. 포함된 오픈소스 패키지에는 각 패키지의 라이선스가 적용됩니다. [프로젝트 라이선스](LICENSE) · [macOS 의존성 및 원문 고지](licenses/MACOS-NOTICES.txt)

@@ -12,19 +12,27 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Directory UI Viewer",
         "width": 1200,
         "height": 760,
         "minWidth": 800,
-        "minHeight": 560
+        "minHeight": 560,
+        "create": false
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; frame-src 'none'; object-src 'none'; base-uri 'none'"
     }
   },
   "bundle": {
     "active": false,
-    "targets": ["dmg", "appimage"]
+    "targets": ["dmg", "appimage"],
+    "resources": {
+      "../LICENSE": "licenses/Directory-UI-Viewer-MIT.txt",
+      "../licenses/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",
+      "../licenses/walkdir/*.txt": "licenses/walkdir/",
+      "../licenses/same-file/*.txt": "licenses/same-file/"
+    }
   }
 }
