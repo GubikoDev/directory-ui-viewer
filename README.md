@@ -1,3 +1,5 @@
+<img src="assets/app-icon.svg" alt="Foldscape 아이콘" width="96" />
+
 # Foldscape
 
 Mac에서 폴더 구조를 **조직도와 마인드맵**으로 펼쳐 보는 읽기 전용 앱입니다. 처음 받은 프로젝트에서 어떤 자료가 어디에 있고 어느 폴더가 공간을 많이 쓰는지 한 화면에서 살펴볼 수 있습니다.
