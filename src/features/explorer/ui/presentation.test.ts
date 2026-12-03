@@ -6,7 +6,7 @@ import {
   type DirectoryUsage,
   type Entry,
 } from '../model/types';
-import { layoutGraph, type GraphNode } from './presentation';
+import { fileListNotice, layoutGraph, type GraphNode } from './presentation';
 
 function mindMap(entries: Entry[]): Parameters<typeof layoutGraph>[0] {
   const listings = new Map<string, DirectoryListing>();
@@ -136,5 +136,53 @@ describe('mind map layout', () => {
       expect(x + width).toBeLessThanOrEqual(reopened.width);
       expect(y + height).toBeLessThanOrEqual(reopened.height);
     }
+  });
+});
+
+describe('fileListNotice', () => {
+  const listing = (
+    loadState: DirectoryListing['loadState'],
+    coverage: 'complete' | 'partial',
+    counts: Record<string, `${bigint}`> = {},
+  ): DirectoryListing => ({
+    directoryId: 'root',
+    category: 'files',
+    loadState,
+    snapshot: {
+      listingRevision: '1',
+      entryIds: ['a'],
+      nextCursor: null,
+      coverage,
+      observedAt: '2026-11-27T00:00:00Z',
+      issues: {
+        counts,
+        samples: Object.keys(counts).map((code) => ({
+          code,
+          operation: 'metadata',
+          scope: 'entry' as const,
+        })),
+      },
+    },
+  });
+  it('stays silent while loading and for a complete list', () => {
+    expect(fileListNotice(listing('loading', 'partial'))).toBeNull();
+    expect(fileListNotice(listing('settled', 'complete'))).toBeNull();
+  });
+  it('explains a settled partial list with the unread count and next step', () => {
+    expect(
+      fileListNotice(
+        listing('settled', 'partial', { PERMISSION_DENIED: '2', IO: '1' }),
+      ),
+    ).toBe(
+      '일부 파일을 읽지 못해 목록이 완전하지 않습니다 (읽지 못한 항목 3개). 접근 권한을 확인한 뒤 다시 읽기로 새로 읽을 수 있습니다.',
+    );
+  });
+  it('covers failed and cancelled lists even when rows were read', () => {
+    expect(fileListNotice(listing('failed', 'partial'))).toBe(
+      '파일 목록을 읽지 못했습니다. 다시 읽기로 새로 읽을 수 있습니다.',
+    );
+    expect(fileListNotice(listing('cancelled', 'partial'))).toBe(
+      '파일 목록 읽기가 중단되어 일부만 표시합니다.',
+    );
   });
 });

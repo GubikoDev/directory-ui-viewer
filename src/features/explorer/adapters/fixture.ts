@@ -39,6 +39,8 @@ export interface FixtureTree {
   entries: Entry[];
   usages?: DirectoryUsage[];
   deniedIds?: string[];
+  /** File lists that complete with readable rows but unreadable siblings. */
+  partialFileIds?: string[];
 }
 /** Deterministic in-memory test double. Does not emulate or claim native security. */
 export class FixtureAdapter implements FilesystemAdapter {
@@ -214,6 +216,21 @@ export class FixtureAdapter implements FilesystemAdapter {
           ],
         };
       }
+      if (
+        input.category === 'files' &&
+        this.tree.partialFileIds?.includes(input.directoryId)
+      )
+        work.issues = {
+          counts: { PERMISSION_DENIED: '2' },
+          samples: [
+            {
+              code: 'PERMISSION_DENIED',
+              operation: 'metadata',
+              scope: 'entry',
+              nativeCode: 13,
+            },
+          ],
+        };
       const start: ListingStart = {
         work,
         listingRevision: `revision-${this.taskNumber}`,
@@ -284,7 +301,11 @@ export class FixtureAdapter implements FilesystemAdapter {
           terminal(work.phase) && end >= all.length
             ? null
             : `${input.taskId}/${start.listingRevision}/${input.limit}/${end}`,
-        coverage: work.phase === 'completed' ? 'complete' : 'partial',
+        coverage:
+          work.phase === 'completed' &&
+          !this.tree.partialFileIds?.includes(start.directoryId)
+            ? 'complete'
+            : 'partial',
         issues: work.issues,
       };
       if (entries.length || terminal(work.phase)) this.pages.set(pageKey, page);

@@ -1,5 +1,9 @@
 import type { ExplorerState } from '../model/store';
-import { listingKey, type Measure } from '../model/types';
+import {
+  listingKey,
+  type DirectoryListing,
+  type Measure,
+} from '../model/types';
 
 export function formatBytes(bytes: string) {
   const value = BigInt(bytes);
@@ -17,6 +21,29 @@ export function formatMeasure(value?: Measure) {
   if (!value || value.state === 'unknown') return '—';
   if (value.state === 'unavailable') return '읽기 불가';
   return `${formatBytes(value.state === 'complete' ? value.bytes : value.observedBytes)}${value.state === 'partial' ? '+' : ''}`;
+}
+/**
+ * Explains a file list that ended without reading every direct file. Rows
+ * that were read stay visible, so the notice must not depend on an empty list.
+ * Returns null while the list is still loading or when it is complete.
+ */
+export function fileListNotice(listing: DirectoryListing): string | null {
+  const { loadState, snapshot } = listing;
+  if (loadState === 'cancelled')
+    return '파일 목록 읽기가 중단되어 일부만 표시합니다.';
+  if (
+    loadState !== 'failed' &&
+    !(loadState === 'settled' && snapshot?.coverage === 'partial')
+  )
+    return null;
+  const unread = Object.values(snapshot?.issues.counts ?? {}).reduce(
+    (sum, count) => sum + BigInt(count),
+    0n,
+  );
+  const denied = snapshot?.issues.samples.some(
+    (issue) => issue.code === 'PERMISSION_DENIED',
+  );
+  return `${loadState === 'failed' ? '파일 목록을 읽지 못했습니다' : '일부 파일을 읽지 못해 목록이 완전하지 않습니다'}${unread ? ` (읽지 못한 항목 ${unread}개)` : ''}. ${denied ? '접근 권한을 확인한 뒤 ' : ''}다시 읽기로 새로 읽을 수 있습니다.`;
 }
 const largestNodeWidth = 244;
 const largestNodeHeight = 72;
