@@ -1,25 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="bg" x1="200" y1="100" x2="824" y2="924" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0B5A49"/>
-      <stop offset="1" stop-color="#04342C"/>
-    </linearGradient>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
-  <g fill="none" stroke="#9FE1CB" stroke-width="30" stroke-linecap="round">
-    <path d="M512 520 C 506 440, 500 380, 500 300"/>
-    <path d="M512 520 C 600 500, 660 440, 712 410"/>
-    <path d="M512 520 C 590 590, 620 650, 650 720"/>
-    <path d="M512 520 C 460 600, 410 660, 352 712"/>
-    <path d="M512 520 C 430 500, 380 450, 318 418"/>
-    <path d="M724 404 C 740 360, 755 330, 770 300" stroke-width="22"/>
+  <!-- Foldscape mark (concept A · Hub) on a 64-unit grid, placed in the macOS 824px icon area -->
+  <g transform="translate(100 100) scale(12.875)">
+    <rect width="64" height="64" rx="14.5" fill="#0D1714"/>
+    <g transform="translate(8.9 9.95) scale(0.7)"><g fill="none" stroke="#E8F3EE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34 L30 15"/><path d="M30 34 L49 42"/><path d="M30 34 L16 49"/></g><circle cx="30" cy="12" r="5" fill="#E8F3EE"/><circle cx="52" cy="43" r="5" fill="#E8F3EE"/><circle cx="14" cy="51" r="5" fill="#E8F3EE"/><circle cx="30" cy="34" r="8" fill="#3CCB94"/></g>
   </g>
-  <circle cx="512" cy="520" r="92" fill="#5DCAA5"/>
-  <circle cx="512" cy="520" r="40" fill="#04342C"/>
-  <circle cx="500" cy="288" r="52" fill="#E1F5EE"/>
-  <circle cx="724" cy="404" r="52" fill="#E1F5EE"/>
-  <circle cx="656" cy="732" r="52" fill="#E1F5EE"/>
-  <circle cx="344" cy="720" r="52" fill="#E1F5EE"/>
-  <circle cx="306" cy="412" r="52" fill="#E1F5EE"/>
-  <circle cx="778" cy="288" r="36" fill="#FAC775"/>
 </svg>
