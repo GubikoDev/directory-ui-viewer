@@ -142,6 +142,7 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
   );
   const {
     ref: graphRef,
+    stageRef,
     canvasRef,
     bounds,
     zoom,
@@ -412,257 +413,269 @@ function ExplorerApp({ client: provided }: { client?: SessionClient }) {
               aria-label="폴더 구조"
             >
               <div
-                ref={canvasRef}
-                className="graph-canvas"
-                style={{ width: graph.width, height: graph.height }}
+                ref={stageRef}
+                className="graph-stage"
+                style={{
+                  width: graph.width * zoom.scale,
+                  height: graph.height * zoom.scale,
+                }}
               >
-                <svg
-                  className="edges"
-                  width={graph.width}
-                  height={graph.height}
-                  aria-hidden="true"
+                <div
+                  ref={canvasRef}
+                  className="graph-canvas"
+                  style={{ width: graph.width, height: graph.height }}
                 >
-                  {graph.nodes.map((n) => {
-                    const p = n.parent ? positions.get(n.parent) : undefined;
-                    if (
-                      !p ||
-                      (windowed &&
-                        !intersects(
-                          Math.min(p.x, n.x),
-                          Math.min(p.y, n.y),
-                          Math.max(p.x + p.width, n.x + n.width),
-                          Math.max(p.y + p.height, n.y + n.height),
-                        ))
-                    )
-                      return null;
-                    const x = p.x + p.width;
-                    const y = p.y + p.height / 2;
-                    const endY = n.y + n.height / 2;
+                  <svg
+                    className="edges"
+                    width={graph.width}
+                    height={graph.height}
+                    aria-hidden="true"
+                  >
+                    {graph.nodes.map((n) => {
+                      const p = n.parent ? positions.get(n.parent) : undefined;
+                      if (
+                        !p ||
+                        (windowed &&
+                          !intersects(
+                            Math.min(p.x, n.x),
+                            Math.min(p.y, n.y),
+                            Math.max(p.x + p.width, n.x + n.width),
+                            Math.max(p.y + p.height, n.y + n.height),
+                          ))
+                      )
+                        return null;
+                      const x = p.x + p.width;
+                      const y = p.y + p.height / 2;
+                      const endY = n.y + n.height / 2;
+                      return (
+                        <path
+                          key={n.id}
+                          d={
+                            state.mode === 'mindmap'
+                              ? `M ${p.x + p.width / 2} ${y} L ${n.x + n.width / 2} ${endY}`
+                              : `M ${x} ${y} H ${x + 36} Q ${x + 46} ${y} ${x + 46} ${y + Math.sign(endY - y) * Math.min(10, Math.abs(endY - y))} V ${endY} H ${n.x}`
+                          }
+                        />
+                      );
+                    })}
+                  </svg>
+                  {visibleNodes.map((n) => {
+                    const item = state.entries.get(n.id)!;
+                    const usage = state.usages.get(n.id);
+                    const listing = client.store.getListing(
+                      n.id,
+                      'directories',
+                    );
+                    const files = client.store.getListing(n.id, 'files');
+                    const hidden = (listing.snapshot?.entryIds ?? []).filter(
+                      (id) => {
+                        const h = state.entries.get(id)?.hidden;
+                        return h?.state === 'known' && h.value;
+                      },
+                    ).length;
+                    const canFold =
+                      collapsed?.has(n.id) ||
+                      (listing.snapshot?.entryIds.length ?? 0) >
+                        (showHidden ? 0 : hidden);
+                    const isActive =
+                      usage?.scanState === 'running' ||
+                      usage?.scanState === 'queued';
+                    const partial =
+                      usage?.allocated.state === 'partial' ||
+                      usage?.allocated.state === 'unavailable';
                     return (
-                      <path
+                      <div
                         key={n.id}
-                        d={
-                          state.mode === 'mindmap'
-                            ? `M ${p.x + p.width / 2} ${y} L ${n.x + n.width / 2} ${endY}`
-                            : `M ${x} ${y} H ${x + 36} Q ${x + 46} ${y} ${x + 46} ${y + Math.sign(endY - y) * Math.min(10, Math.abs(endY - y))} V ${endY} H ${n.x}`
+                        className={
+                          selected === n.id
+                            ? 'folder-node selected'
+                            : 'folder-node'
                         }
-                      />
+                        style={{
+                          left: n.x,
+                          top: n.y,
+                          width: n.width,
+                          height: n.height,
+                        }}
+                      >
+                        <div className="node-name">
+                          <button
+                            className="folder-select"
+                            aria-label={item.displayName}
+                            aria-expanded={
+                              canFold ? !collapsed?.has(n.id) : undefined
+                            }
+                            onClick={() => toggleBranch(n.id, canFold)}
+                          >
+                            {canFold && (
+                              <span aria-hidden="true">
+                                {collapsed?.has(n.id) ? '▸' : '▾'}
+                              </span>
+                            )}
+                            {icon('imgFolder', 14)}
+                            <span>{item.displayName}</span>
+                          </button>
+                          {(listing.snapshot?.coverage === 'partial' &&
+                            listing.loadState !== 'loading') ||
+                          listing.loadState === 'failed' ? (
+                            <span className="tag">일부 읽기 불가</span>
+                          ) : null}
+                          {hidden > 0 && (
+                            <span className="tag">숨김 {hidden}</span>
+                          )}
+                        </div>
+                        <div className="node-value">
+                          <button
+                            aria-label={`${item.displayName} 상세`}
+                            onClick={() => {
+                              client.store.select(n.id);
+                              setDetails(true);
+                            }}
+                          >
+                            <i
+                              className={
+                                isActive
+                                  ? 'dot running'
+                                  : partial
+                                    ? 'dot warning'
+                                    : 'dot settled'
+                              }
+                            />
+                            {formatMeasure(usage?.allocated)}
+                          </button>
+                          <button
+                            className="file-toggle"
+                            aria-label={`${item.displayName} 파일 목록`}
+                            aria-expanded={state.openFileListIds.has(n.id)}
+                            onClick={() =>
+                              state.openFileListIds.has(n.id)
+                                ? run(() => client.closeListing(n.id, 'files'))
+                                : openFiles(n.id)
+                            }
+                          >
+                            {icon('imgFileIcon', 11)}
+                            파일 보기{' '}
+                            {files.snapshot
+                              ? `${files.snapshot.entryIds.length}${files.snapshot.nextCursor ? '+' : ''}`
+                              : ''}
+                          </button>
+                        </div>
+                      </div>
                     );
                   })}
-                </svg>
-                {visibleNodes.map((n) => {
-                  const item = state.entries.get(n.id)!;
-                  const usage = state.usages.get(n.id);
-                  const listing = client.store.getListing(n.id, 'directories');
-                  const files = client.store.getListing(n.id, 'files');
-                  const hidden = (listing.snapshot?.entryIds ?? []).filter(
-                    (id) => {
-                      const h = state.entries.get(id)?.hidden;
-                      return h?.state === 'known' && h.value;
-                    },
-                  ).length;
-                  const canFold =
-                    collapsed?.has(n.id) ||
-                    (listing.snapshot?.entryIds.length ?? 0) >
-                      (showHidden ? 0 : hidden);
-                  const isActive =
-                    usage?.scanState === 'running' ||
-                    usage?.scanState === 'queued';
-                  const partial =
-                    usage?.allocated.state === 'partial' ||
-                    usage?.allocated.state === 'unavailable';
-                  return (
-                    <div
-                      key={n.id}
-                      className={
-                        selected === n.id
-                          ? 'folder-node selected'
-                          : 'folder-node'
-                      }
-                      style={{
-                        left: n.x,
-                        top: n.y,
-                        width: n.width,
-                        height: n.height,
-                      }}
-                    >
-                      <div className="node-name">
-                        <button
-                          className="folder-select"
-                          aria-label={item.displayName}
-                          aria-expanded={
-                            canFold ? !collapsed?.has(n.id) : undefined
-                          }
-                          onClick={() => toggleBranch(n.id, canFold)}
-                        >
-                          {canFold && (
-                            <span aria-hidden="true">
-                              {collapsed?.has(n.id) ? '▸' : '▾'}
-                            </span>
-                          )}
-                          {icon('imgFolder', 14)}
-                          <span>{item.displayName}</span>
-                        </button>
-                        {(listing.snapshot?.coverage === 'partial' &&
-                          listing.loadState !== 'loading') ||
-                        listing.loadState === 'failed' ? (
-                          <span className="tag">일부 읽기 불가</span>
-                        ) : null}
-                        {hidden > 0 && (
-                          <span className="tag">숨김 {hidden}</span>
-                        )}
-                      </div>
-                      <div className="node-value">
-                        <button
-                          aria-label={`${item.displayName} 상세`}
-                          onClick={() => {
-                            client.store.select(n.id);
-                            setDetails(true);
-                          }}
-                        >
-                          <i
-                            className={
-                              isActive
-                                ? 'dot running'
-                                : partial
-                                  ? 'dot warning'
-                                  : 'dot settled'
-                            }
-                          />
-                          {formatMeasure(usage?.allocated)}
-                        </button>
-                        <button
-                          className="file-toggle"
-                          aria-label={`${item.displayName} 파일 목록`}
-                          aria-expanded={state.openFileListIds.has(n.id)}
-                          onClick={() =>
-                            state.openFileListIds.has(n.id)
-                              ? run(() => client.closeListing(n.id, 'files'))
-                              : openFiles(n.id)
-                          }
-                        >
-                          {icon('imgFileIcon', 11)}
-                          파일 보기{' '}
-                          {files.snapshot
-                            ? `${files.snapshot.entryIds.length}${files.snapshot.nextCursor ? '+' : ''}`
-                            : ''}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-                {fileLists.map((id) => {
-                  const n = positions.get(id)!;
-                  const listing = client.store.getListing(id, 'files');
-                  const ids = listing.snapshot?.entryIds ?? [];
-                  const shown = ids.filter((fid) => {
-                    const h = state.entries.get(fid)?.hidden;
-                    return showHidden || h?.state !== 'known' || !h.value;
-                  });
-                  const notice = fileListNotice(listing);
-                  const right = n.x + n.width + 12;
-                  const left =
-                    bounds.width && right + 316 > bounds.left + bounds.width
-                      ? Math.max(bounds.left + 4, n.x - 328)
-                      : right;
-                  const top = bounds.height
-                    ? Math.max(
-                        bounds.top,
-                        Math.min(n.y, bounds.top + bounds.height - 160),
-                      )
-                    : n.y;
-                  return (
-                    <section
-                      key={`files-${id}`}
-                      className="file-panel"
-                      aria-label={`${state.entries.get(id)?.displayName} 파일 목록`}
-                      style={{ left, top }}
-                    >
-                      <header>
-                        <strong>{state.entries.get(id)?.displayName}</strong>
-                        <span className="tag">
-                          {notice ? '확인한 파일' : '직계 파일'}{' '}
-                          {listing.loadState === 'notRequested' ||
-                          (listing.loadState === 'loading' && !ids.length)
-                            ? '—'
-                            : ids.length}
-                          {listing.snapshot?.nextCursor ? '+' : ''} · 숨김{' '}
-                          {ids.length - shown.length}
-                        </span>
-                        <button
-                          aria-label="파일 목록 닫기"
-                          onClick={() =>
-                            run(() => client.closeListing(id, 'files'))
-                          }
-                        >
-                          {icon('imgX', 13)}
-                        </button>
-                      </header>
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>이름</th>
-                            <th>크기</th>
-                            <th>수정</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {shown.map((fid) => {
-                            const file = state.entries.get(fid)!;
-                            return (
-                              <tr key={fid}>
-                                <td>
-                                  {icon(
-                                    file.kind === 'symlink'
-                                      ? 'imgLink'
-                                      : 'imgFile',
-                                    12,
-                                  )}
-                                  <span title={file.displayName}>
-                                    {file.displayName}
-                                  </span>
-                                  {file.kind === 'symlink' && (
-                                    <span className="tag">링크</span>
-                                  )}
-                                </td>
-                                <td>
-                                  {file.ownLogicalBytes.state === 'known'
-                                    ? formatBytes(file.ownLogicalBytes.value)
-                                    : '—'}
-                                </td>
-                                <td>{dateLabel(file)}</td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                      {notice ? (
-                        <p className="panel-notice" role="status">
-                          {notice}
-                        </p>
-                      ) : (
-                        !shown.length && (
-                          <p className="panel-empty">
-                            {listing.loadState === 'loading' ||
-                            listing.loadState === 'notRequested'
-                              ? '읽는 중…'
-                              : '표시할 파일이 없습니다.'}
-                          </p>
+                  {fileLists.map((id) => {
+                    const n = positions.get(id)!;
+                    const listing = client.store.getListing(id, 'files');
+                    const ids = listing.snapshot?.entryIds ?? [];
+                    const shown = ids.filter((fid) => {
+                      const h = state.entries.get(fid)?.hidden;
+                      return showHidden || h?.state !== 'known' || !h.value;
+                    });
+                    const notice = fileListNotice(listing);
+                    const right = n.x + n.width + 12;
+                    const left =
+                      bounds.width && right + 316 > bounds.left + bounds.width
+                        ? Math.max(bounds.left + 4, n.x - 328)
+                        : right;
+                    const top = bounds.height
+                      ? Math.max(
+                          bounds.top,
+                          Math.min(n.y, bounds.top + bounds.height - 160),
                         )
-                      )}
-                      {listing.snapshot?.nextCursor && listing.taskId && (
-                        <button
-                          className="more-files"
-                          onClick={() =>
-                            run(() => client.nextPage(listing.taskId!))
-                          }
-                        >
-                          파일 다음 페이지
-                        </button>
-                      )}
-                    </section>
-                  );
-                })}
+                      : n.y;
+                    return (
+                      <section
+                        key={`files-${id}`}
+                        className="file-panel"
+                        aria-label={`${state.entries.get(id)?.displayName} 파일 목록`}
+                        style={{ left, top }}
+                      >
+                        <header>
+                          <strong>{state.entries.get(id)?.displayName}</strong>
+                          <span className="tag">
+                            {notice ? '확인한 파일' : '직계 파일'}{' '}
+                            {listing.loadState === 'notRequested' ||
+                            (listing.loadState === 'loading' && !ids.length)
+                              ? '—'
+                              : ids.length}
+                            {listing.snapshot?.nextCursor ? '+' : ''} · 숨김{' '}
+                            {ids.length - shown.length}
+                          </span>
+                          <button
+                            aria-label="파일 목록 닫기"
+                            onClick={() =>
+                              run(() => client.closeListing(id, 'files'))
+                            }
+                          >
+                            {icon('imgX', 13)}
+                          </button>
+                        </header>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>이름</th>
+                              <th>크기</th>
+                              <th>수정</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {shown.map((fid) => {
+                              const file = state.entries.get(fid)!;
+                              return (
+                                <tr key={fid}>
+                                  <td>
+                                    {icon(
+                                      file.kind === 'symlink'
+                                        ? 'imgLink'
+                                        : 'imgFile',
+                                      12,
+                                    )}
+                                    <span title={file.displayName}>
+                                      {file.displayName}
+                                    </span>
+                                    {file.kind === 'symlink' && (
+                                      <span className="tag">링크</span>
+                                    )}
+                                  </td>
+                                  <td>
+                                    {file.ownLogicalBytes.state === 'known'
+                                      ? formatBytes(file.ownLogicalBytes.value)
+                                      : '—'}
+                                  </td>
+                                  <td>{dateLabel(file)}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                        {notice ? (
+                          <p className="panel-notice" role="status">
+                            {notice}
+                          </p>
+                        ) : (
+                          !shown.length && (
+                            <p className="panel-empty">
+                              {listing.loadState === 'loading' ||
+                              listing.loadState === 'notRequested'
+                                ? '읽는 중…'
+                                : '표시할 파일이 없습니다.'}
+                            </p>
+                          )
+                        )}
+                        {listing.snapshot?.nextCursor && listing.taskId && (
+                          <button
+                            className="more-files"
+                            onClick={() =>
+                              run(() => client.nextPage(listing.taskId!))
+                            }
+                          >
+                            파일 다음 페이지
+                          </button>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
               </div>
             </section>
             <div className="zoom-controls" role="group" aria-label="확대·축소">

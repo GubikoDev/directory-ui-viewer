@@ -203,10 +203,15 @@ button:focus-visible {
   height: 100%;
   overflow: auto;
 }
+.graph-stage {
+  /* Holds the scaled size so scrolling covers exactly the visible tree.
+     Center a zoomed-out tree; a larger one still scrolls from its edge. */
+  margin: auto;
+}
 .graph-canvas {
   position: relative;
-  /* Center a zoomed-out tree; a larger one still scrolls from its edge. */
-  margin: auto;
+  /* Scale with a transform: WebKit keeps a minimum font size under CSS zoom. */
+  transform-origin: 0 0;
 }
 .zoom-controls {
   position: absolute;

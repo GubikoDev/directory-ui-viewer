@@ -27,6 +27,7 @@ export function useGraphViewport(
     positions: ReadonlyMap<string, GraphNode>;
   } | null>(null);
   const ref = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const scaleRef = useRef(1);
   const [scale, setScale] = useState(1);
@@ -45,11 +46,19 @@ export function useGraphViewport(
   });
   useLayoutEffect(() => {
     const element = ref.current;
+    const stage = stageRef.current;
     const canvas = canvasRef.current;
-    if (!element || !canvas || !session) return;
+    if (!element || !stage || !canvas || !session) return;
+    // A transform keeps text in proportion; CSS zoom in WebKit stops shrinking
+    // text at its minimum font size, so small scales overflowed the nodes.
+    const applyScale = (scale: number) => {
+      canvas.style.transform = scale === 1 ? '' : `scale(${scale})`;
+      stage.style.width = `${canvas.offsetWidth * scale}px`;
+      stage.style.height = `${canvas.offsetHeight * scale}px`;
+    };
     scaleRef.current = 1;
     setScale(1);
-    canvas.style.zoom = '1';
+    applyScale(1);
     const update = () => {
       const scale = scaleRef.current;
       const left = element.scrollLeft / scale,
@@ -78,7 +87,7 @@ export function useGraphViewport(
       const y = (clientY ?? rect.top + element.clientHeight / 2) - rect.top;
       const left = (element.scrollLeft + x) * ratio - x;
       const top = (element.scrollTop + y) * ratio - y;
-      canvas.style.zoom = String(scale);
+      applyScale(scale);
       scaleRef.current = scale;
       setScale(scale);
       element.scrollLeft = left;
@@ -225,6 +234,7 @@ export function useGraphViewport(
   }, [session, zoomBy, fit]);
   return {
     ref,
+    stageRef,
     canvasRef,
     bounds,
     zoom: {
