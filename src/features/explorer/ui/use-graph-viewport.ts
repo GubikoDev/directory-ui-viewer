@@ -111,16 +111,43 @@ export function useGraphViewport(
       event.preventDefault();
       gestureBase = undefined;
     };
+    // Lists inside the graph, such as a file panel, keep their own scrolling.
+    const scrollsInside = (target: EventTarget | null) => {
+      for (
+        let node = target instanceof Element ? target : null;
+        node && node !== element;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        if (
+          (/auto|scroll/.test(style.overflowY) &&
+            node.scrollHeight > node.clientHeight) ||
+          (/auto|scroll/.test(style.overflowX) &&
+            node.scrollWidth > node.clientWidth)
+        )
+          return true;
+      }
+      return false;
+    };
     const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) return;
-      event.preventDefault();
-      if (gestureBase !== undefined) return;
       const unit =
         event.deltaMode === 1
           ? 16
           : event.deltaMode === 2
             ? element.clientHeight
             : 1;
+      if (!event.ctrlKey) {
+        if (scrollsInside(event.target)) return;
+        // WebKit on macOS locks a trackpad scroll to one axis; a tree spreads
+        // both ways, so pan both axes from the raw deltas. Handle every event:
+        // WebKit only lets the first event of a gesture cancel scrolling.
+        event.preventDefault();
+        element.scrollLeft += event.deltaX * unit;
+        element.scrollTop += event.deltaY * unit;
+        return;
+      }
+      event.preventDefault();
+      if (gestureBase !== undefined) return;
       zoomAt(
         scaleRef.current * Math.exp((-event.deltaY * unit) / 100),
         event.clientX,
