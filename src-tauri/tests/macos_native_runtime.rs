@@ -907,10 +907,7 @@ fn parked_native_task_cancels_and_session_closes_with_general_work_budget_full()
     let (status, work) = runtime
         .cancel_task(&context(1), epoch, &current, &task.task_id)
         .unwrap();
-    assert_eq!(
-        status,
-        foldscape_lib::scan::service::CancelStatus::Accepted
-    );
+    assert_eq!(status, foldscape_lib::scan::service::CancelStatus::Accepted);
     assert_eq!(work.phase, Phase::Cancelled);
     until(|| resources.scheduler.handles().open() == 1);
     let additional = resources
