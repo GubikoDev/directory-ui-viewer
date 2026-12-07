@@ -193,12 +193,55 @@ button:focus-visible {
   display: flex;
   height: calc(100% - 48px);
 }
-.graph-scroll {
+.graph-area {
+  position: relative;
   flex: 1;
+  min-width: 0;
+}
+.graph-scroll {
+  display: grid;
+  height: 100%;
   overflow: auto;
 }
 .graph-canvas {
   position: relative;
+  /* Center a zoomed-out tree; a larger one still scrolls from its edge. */
+  margin: auto;
+}
+.zoom-controls {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px #0004;
+}
+.zoom-controls button {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--fg2);
+  font-size: 13px;
+  line-height: 1;
+}
+.zoom-controls button:hover:not(:disabled) {
+  background: var(--panel2);
+  color: var(--fg);
+}
+.zoom-controls .zoom-level {
+  min-width: 46px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-controls .zoom-fit {
+  font-size: 11px;
 }
 .edges {
   position: absolute;
