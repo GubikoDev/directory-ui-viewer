@@ -176,7 +176,7 @@ const blocks = [...texts].map(
 writeFileSync(
   'licenses/MACOS-NOTICES.txt',
   [
-    'Directory UI Viewer — third-party notices for the Apple Silicon build',
+    'Foldscape — third-party notices for the Apple Silicon build',
     'Includes the declared frontend runtime dependencies, Tailwind CSS and the normal Rust dependency tree for ' +
       target +
       '. Package links provide corresponding upstream source. License expressions are as declared by the packages.',

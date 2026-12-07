@@ -1,5 +1,5 @@
 #![cfg(target_os = "macos")]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     domain::{
         controller::{Cancellation, Scope},
         index::{DirectoryIndex, DirectoryKey, Origin, SharedDirectoryIndex},
@@ -316,8 +316,8 @@ fn until(mut condition: impl FnMut() -> bool) {
         std::thread::sleep(Duration::from_millis(1));
     }
 }
-fn usage_service(setup: &Setup) -> directory_ui_viewer_lib::scan::service::UsageService {
-    use directory_ui_viewer_lib::{runtime::events::DiscardEvents, scan::service::UsageService};
+fn usage_service(setup: &Setup) -> foldscape_lib::scan::service::UsageService {
+    use foldscape_lib::{runtime::events::DiscardEvents, scan::service::UsageService};
     UsageService::new(
         Scope {
             session_id: "session".into(),
@@ -333,7 +333,7 @@ fn usage_service(setup: &Setup) -> directory_ui_viewer_lib::scan::service::Usage
 }
 #[test]
 fn native_listing_and_usage_share_ids_in_both_discovery_orders_and_while_parked() {
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::model::{Measure, Phase},
         platform::macos_usage::NativeUsageSource,
         scan::usage::ScanLimits,
@@ -413,7 +413,7 @@ fn native_listing_and_usage_share_ids_in_both_discovery_orders_and_while_parked(
 }
 #[test]
 fn parked_native_cursor_releases_on_cancel_ttl_and_close_without_returning_more_entries() {
-    use directory_ui_viewer_lib::{domain::model::Phase, listing::cache::CacheError};
+    use foldscape_lib::{domain::model::Phase, listing::cache::CacheError};
     let f = Fixture::new();
     for i in 0..601 {
         fs::write(f.p(&format!("root/f{i:04}")), b"x").unwrap();

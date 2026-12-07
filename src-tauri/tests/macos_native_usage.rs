@@ -1,5 +1,5 @@
 #![cfg(target_os = "macos")]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     domain::{
         controller::{Cancellation, Scope},
         index::{DirectoryIndex, DirectoryKey, Origin, SharedDirectoryIndex},
@@ -447,7 +447,7 @@ fn an_existing_directory_id_cannot_be_rebound_to_a_replacement_object() {
 }
 #[test]
 fn mismatched_root_index_binding_fails_before_root_cursor_is_opened() {
-    use directory_ui_viewer_lib::domain::index::DirectoryFingerprint;
+    use foldscape_lib::domain::index::DirectoryFingerprint;
     let f = Fixture::new();
     fs::write(f.p("root/data"), b"do not traverse").unwrap();
     let b = ManagedBudgets::default();
@@ -472,6 +472,6 @@ fn mismatched_root_index_binding_fails_before_root_cursor_is_opened() {
     assert_eq!(scan.issues.samples[0].code, "ENTRY_CHANGED");
     assert_eq!(
         scan.issues.samples[0].scope,
-        directory_ui_viewer_lib::domain::model::IssueScope::Root
+        foldscape_lib::domain::model::IssueScope::Root
     );
 }

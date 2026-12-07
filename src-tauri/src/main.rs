@@ -1,3 +1,3 @@
 fn main() {
-    directory_ui_viewer_lib::run();
+    foldscape_lib::run();
 }

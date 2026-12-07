@@ -1,5 +1,5 @@
 #![cfg(target_os = "macos")]
-use directory_ui_viewer_lib::{
+use foldscape_lib::{
     domain::{
         controller::{NativeContext, Scope},
         model::{Category, Coverage, Entry, Measure, Phase, RootData},
@@ -561,7 +561,7 @@ fn repeated_close_of_an_older_session_never_closes_a_new_active_root() {
 
 #[test]
 fn async_selection_and_refresh_execute_metadata_on_the_same_fixed_foreground_worker() {
-    use directory_ui_viewer_lib::runtime::clock::{Clock, TimeSample};
+    use foldscape_lib::runtime::clock::{Clock, TimeSample};
     use std::sync::Mutex;
     struct ThreadClock {
         inner: SystemClock,
@@ -611,19 +611,19 @@ struct BlockForeground {
     entered: std::sync::mpsc::SyncSender<()>,
     release: std::sync::mpsc::Receiver<()>,
 }
-impl directory_ui_viewer_lib::scheduler::Job for BlockForeground {
+impl foldscape_lib::scheduler::Job for BlockForeground {
     fn step(
         &mut self,
-        _: &directory_ui_viewer_lib::domain::controller::Cancellation,
-        _: &directory_ui_viewer_lib::scheduler::HandleBudget,
-    ) -> directory_ui_viewer_lib::scheduler::JobStep {
+        _: &foldscape_lib::domain::controller::Cancellation,
+        _: &foldscape_lib::scheduler::HandleBudget,
+    ) -> foldscape_lib::scheduler::JobStep {
         self.entered.send(()).unwrap();
         self.release.recv_timeout(Duration::from_secs(5)).unwrap();
-        directory_ui_viewer_lib::scheduler::JobStep::Completed
+        foldscape_lib::scheduler::JobStep::Completed
     }
 }
 fn block_foreground(resources: &RuntimeResources) -> std::sync::mpsc::SyncSender<()> {
-    use directory_ui_viewer_lib::scheduler::Lane;
+    use foldscape_lib::scheduler::Lane;
     let (entered, ready) = std::sync::mpsc::sync_channel(1);
     let (release, wait) = std::sync::mpsc::sync_channel(1);
     resources
@@ -745,7 +745,7 @@ fn queue_admission_failure_preserves_choice_and_returns_advanced_refresh_scope()
 
 #[test]
 fn abandoning_active_preparation_keeps_old_root_and_discards_late_candidate() {
-    use directory_ui_viewer_lib::runtime::clock::{Clock, TimeSample};
+    use foldscape_lib::runtime::clock::{Clock, TimeSample};
     use std::sync::{Mutex, atomic::AtomicBool};
     struct PausedClock {
         inner: SystemClock,
@@ -817,7 +817,7 @@ fn abandoning_active_preparation_keeps_old_root_and_discards_late_candidate() {
 
 #[test]
 fn native_scanner_uses_the_runtime_hardlink_and_scan_workspace_pools() {
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         domain::model::Reason,
         runtime::{events::DiscardEvents, memory::ByteBudget},
     };
@@ -907,10 +907,7 @@ fn parked_native_task_cancels_and_session_closes_with_general_work_budget_full()
     let (status, work) = runtime
         .cancel_task(&context(1), epoch, &current, &task.task_id)
         .unwrap();
-    assert_eq!(
-        status,
-        directory_ui_viewer_lib::scan::service::CancelStatus::Accepted
-    );
+    assert_eq!(status, foldscape_lib::scan::service::CancelStatus::Accepted);
     assert_eq!(work.phase, Phase::Cancelled);
     until(|| resources.scheduler.handles().open() == 1);
     let additional = resources

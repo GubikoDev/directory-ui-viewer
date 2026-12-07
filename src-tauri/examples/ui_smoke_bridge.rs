@@ -2,7 +2,7 @@
 //! Owns and removes its temporary fixture. Never accepts paths from the UI.
 #[cfg(target_os = "macos")]
 mod smoke {
-    use directory_ui_viewer_lib::{
+    use foldscape_lib::{
         commands::protocol::{Command, Request},
         domain::{
             controller::{NativeContext, Scope},

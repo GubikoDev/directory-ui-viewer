@@ -797,8 +797,10 @@ mod tests {
     }
     #[test]
     fn close_does_not_wait_for_admitted_reader_and_discards_its_late_snapshot() {
-        let path =
-            std::env::temp_dir().join(format!("duv-runtime-read-barrier-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "foldscape-runtime-read-barrier-{}",
+            std::process::id()
+        ));
         fs::create_dir(&path).unwrap();
         let context = NativeContext {
             window: "main".into(),

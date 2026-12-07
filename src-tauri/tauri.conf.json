@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Directory UI Viewer",
+  "productName": "Foldscape",
   "version": "0.1.0",
-  "identifier": "io.github.bigwin22.directory-ui-viewer",
+  "identifier": "io.github.gubikodev.foldscape",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Directory UI Viewer",
+        "title": "Foldscape",
         "width": 1200,
         "height": 760,
         "minWidth": 800,
@@ -28,8 +28,11 @@
   "bundle": {
     "active": false,
     "targets": ["dmg", "appimage"],
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "resources": {
-      "../LICENSE": "licenses/Directory-UI-Viewer-MIT.txt",
+      "../LICENSE": "licenses/Foldscape-MIT.txt",
       "../licenses/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",
       "../licenses/walkdir/*.txt": "licenses/walkdir/",
       "../licenses/same-file/*.txt": "licenses/same-file/"
