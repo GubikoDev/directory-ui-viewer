@@ -384,7 +384,7 @@ button:focus-visible {
   text-align: left;
 }
 .file-panel th:nth-child(2) {
-  width: 65px;
+  width: 80px;
   text-align: right;
 }
 .file-panel th:nth-child(3) {
@@ -395,6 +395,8 @@ button:focus-visible {
   padding: 7px 8px;
   color: var(--fg2);
   text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .file-panel td:first-child {
   display: flex;
